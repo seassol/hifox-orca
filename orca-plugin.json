@@ -1,0 +1,105 @@
+{
+  "manifestVersion": 2,
+  "id": "hifox-tasks",
+  "name": "HiFox 任务",
+  "version": "0.1.0",
+  "description": "在 Orca 侧边栏查看分配给你的 HiFox 任务，一键创建工作区并让 agent 开工。",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "tasks",
+        "title": "HiFox 任务",
+        "icon": "flag",
+        "entry": "src/panel/index.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.removed"
+      }
+    ],
+    "settings": [
+      {
+        "key": "agent",
+        "title": "默认开工方式",
+        "description": "团队：把任务交给团队的 lead bot（Claude 团队 claude_team_lead，Codex 团队 codex_team_lead），它评级、出方案（L2/L3 先给你确认），把子任务交给本团队成员 bot；lead bot 不存在时在新工作区里临时起一个 lead 聊天（需要安装 team-dev skill）。单个 agent：新建工作区直接开发。开工前也可以在任务详情里临时换。",
+        "type": "string",
+        "default": "team-claude",
+        "enum": [
+          "team-claude",
+          "team-codex",
+          "claude",
+          "codex",
+          "none"
+        ],
+        "enumLabels": [
+          "Claude 团队",
+          "Codex 团队",
+          "Claude Code（单个）",
+          "Codex（单个）",
+          "不启动"
+        ]
+      },
+      {
+        "key": "surface",
+        "title": "agent 的打开方式",
+        "description": "开工时以聊天窗口还是终端（命令行）打开 agent。",
+        "type": "string",
+        "default": "chat",
+        "enum": [
+          "chat",
+          "terminal"
+        ],
+        "enumLabels": [
+          "聊天",
+          "终端（命令行）"
+        ]
+      },
+      {
+        "key": "startStatus",
+        "title": "开工后把任务改成的状态",
+        "description": "例如「开发中」。留空则不改任务状态。",
+        "type": "string",
+        "default": "开发中"
+      },
+      {
+        "key": "hifoxPath",
+        "title": "hifox CLI 路径",
+        "description": "留空时自动查找 ~/.local/bin/hifox、/opt/homebrew/bin/hifox、/usr/local/bin/hifox。",
+        "type": "string",
+        "default": ""
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "workspace:create"
+    },
+    {
+      "kind": "agent:launch"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ]
+}
